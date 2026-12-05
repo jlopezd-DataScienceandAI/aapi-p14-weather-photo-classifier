@@ -2,3 +2,13 @@ PLAN_BLOQUE_B.md
 notebook/data/
 notebook/cache/
 notebook/features_eda.csv
+
+# Material de trabajo que no se sube (en docs/ solo va el PDF de las diapositivas)
+docs/guion_presentacion.md
+docs/diapositivas.pptx
+
+# Ficheros temporales
+~$*
+.ipynb_checkpoints/
+__pycache__/
+docs/AAPI_projects.pdf

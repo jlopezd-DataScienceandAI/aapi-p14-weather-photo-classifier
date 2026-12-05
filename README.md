@@ -43,14 +43,14 @@ Todos los resultados usan validación cruzada de 5 particiones agrupada por casi
 
 | Descriptor | Exactitud kNN | F1 macro kNN | Exactitud regresión logística | F1 macro regresión logística | ms por imagen |
 |---|---|---|---|---|---|
-| **CLIP ViT-B/32** | 0,950 | 0,951 | **0,980** | **0,980** | 7,4 |
-| ResNet50 | 0,948 | 0,947 | 0,969 | 0,969 | 5,7 |
-| DINOv2-small | 0,927 | 0,929 | 0,962 | 0,962 | 6,4 |
-| Clásicos combinados | 0,880 | 0,873 | 0,929 | 0,927 | 57,5 |
-| Color HSV (histograma + momentos) | 0,819 | 0,798 | 0,823 | 0,810 | 57,5 |
-| Color Lab (histograma + momentos) | 0,805 | 0,783 | 0,802 | 0,785 | 57,5 |
-| Textura (GLCM + LBP) | 0,666 | 0,665 | 0,714 | 0,721 | 57,5 |
-| Entropía local | 0,446 | 0,447 | 0,472 | 0,465 | 57,5 |
+| **CLIP ViT-B/32** | 0,950 | 0,951 | **0,980** | **0,980** | 7,2 |
+| ResNet50 | 0,948 | 0,947 | 0,969 | 0,969 | 6,2 |
+| DINOv2-small | 0,927 | 0,929 | 0,962 | 0,962 | 6,1 |
+| Clásicos combinados | 0,880 | 0,873 | 0,929 | 0,927 | 60,0 |
+| Color HSV (histograma + momentos) | 0,819 | 0,798 | 0,823 | 0,810 | 60,0 |
+| Color Lab (histograma + momentos) | 0,805 | 0,783 | 0,802 | 0,785 | 60,0 |
+| Textura (GLCM + LBP) | 0,666 | 0,665 | 0,714 | 0,721 | 60,0 |
+| Entropía local | 0,446 | 0,447 | 0,472 | 0,465 | 60,0 |
 
 **Anotación *zero-shot* con CLIP (bloque B).** No usa ninguna etiqueta: se evalúa contra las etiquetas reales de las 1.125 fotos. El intervalo es el bootstrap del 95 % del F1 macro.
 
@@ -70,7 +70,7 @@ Todos los resultados usan validación cruzada de 5 particiones agrupada por casi
 | DINOv2-small + FAISS | 0,932 | 0,933 | 0,919–0,946 |
 | Clásicos combinados + FAISS | 0,890 | 0,884 | 0,865–0,901 |
 
-**Índice frente a búsqueda exhaustiva** (1.125 fotos, tiempo medio por consulta): NumPy 0,0125 ms · scikit-learn 0,0164 ms · FAISS Flat 0,0188 ms · FAISS IVF 0,0189 ms · FAISS HNSW 0,0548 ms. Con tan pocas fotos el índice no acelera nada, y el coste real es calcular el embedding (7,4 ms). Con 100 000 vectores sintéticos, HNSW es 12 veces más rápido que FAISS exacto y 22 veces más que NumPy, con un *recall*@10 de 0,996.
+**Índice frente a búsqueda exhaustiva** (1.125 fotos, tiempo medio por consulta): NumPy 0,0189 ms · scikit-learn 0,0335 ms · FAISS Flat 0,0210 ms · FAISS IVF 0,0243 ms · FAISS HNSW 0,0739 ms. Con tan pocas fotos el índice no acelera nada, y el coste real es calcular el embedding (7,2 ms). Con 100 000 vectores sintéticos, HNSW es 12 veces más rápido que FAISS exacto y 20 veces más que NumPy, con un *recall*@10 de 0,996.
 
 **Reto de las fotos del móvil** (10 fotos fuera del dataset, detalle en [`fotos_movil/`](fotos_movil/)):
 
@@ -84,7 +84,7 @@ Todos los resultados usan validación cruzada de 5 particiones agrupada por casi
 
 Con 10 fotos los intervalos son muy anchos (el del 10/10 va de 0,69 a 1,00), así que las diferencias entre sistemas son orientativas.
 
-**Conclusión: CLIP es el mejor descriptor y su *zero-shot* es el que mejor generaliza.** Dentro del dataset, CLIP gana con kNN y con regresión logística (0,980), por delante de ResNet50, DINOv2-small y los descriptores clásicos, que se confunden sobre todo entre nublado y lluvia. Fuera del dataset, el *zero-shot* con cinco escenas por clase acierta las 10 fotos del móvil, mientras que el kNN con ResNet50, que había ganado en la validación cruzada, solo acierta 5: mira la escena entera (playas, edificios) y no el cielo. El índice FAISS no decide el resultado con un dataset de este tamaño.
+**Conclusión: CLIP es el mejor descriptor en casi todas las pruebas y su *zero-shot* es el que mejor generaliza.** Dentro del dataset, CLIP gana con kNN y con regresión logística (0,980), por delante de ResNet50, DINOv2-small y los descriptores clásicos, que con una regresión logística ya aciertan casi el 93 % de las fotos pero se confunden sobre todo entre nublado y lluvia. La única excepción es el kNN del bloque C, donde CLIP queda empatado con ResNet50. Fuera del dataset, el *zero-shot* con cinco escenas por clase acierta las 10 fotos del móvil, mientras que el kNN con ResNet50 solo acierta 5: mira la escena entera (playas, edificios) y no el cielo. El índice FAISS no decide el resultado con un dataset de este tamaño.
 
 ## 5. Cómo reproducir los resultados
 
@@ -101,7 +101,7 @@ Las semillas están fijadas, de modo que los resultados son reproducibles; los t
 ├── README.md
 ├── requirements.txt
 ├── notebook/        # cuaderno principal de Colab (.ipynb), con las salidas visibles
-├── docs/            # guía del proyecto y diapositivas en PDF
+├── docs/            # diapositivas en PDF
 ├── demo/            # enlace al vídeo de la demo
 └── fotos_movil/     # las 15 fotos propias: 10 del reto y 5 extra
 ```
@@ -109,7 +109,7 @@ Las semillas están fijadas, de modo que los resultados son reproducibles; los t
 ## 7. Entregables
 
 - Cuaderno de Colab ejecutable de principio a fin: [`notebook/weather_classifier.ipynb`](notebook/weather_classifier.ipynb)
-- Diapositivas (PDF): [`docs/`](docs/)
+- Diapositivas (PDF): [`docs/diapositivas.pdf`](docs/diapositivas.pdf)
 - Vídeo de la demo: [`demo/`](demo/)
 
 ## 8. Referencias
